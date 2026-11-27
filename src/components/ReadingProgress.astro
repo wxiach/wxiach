@@ -10,7 +10,7 @@
   aria-label="回到顶部"
   title="回到顶部"
   disabled
-  class="pointer-events-none fixed z-50 flex h-11 w-11 translate-y-2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border border-line-strong bg-page/90 text-muted opacity-0 backdrop-blur transition-[opacity,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
+  class="pointer-events-none fixed z-50 flex h-11 w-11 translate-y-2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border border-line-strong bg-page/90 text-muted opacity-0 backdrop-blur transition-[opacity,transform,color,border-color] duration-200 hover:border-accent/60 hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
 >
   <svg
     class="h-3 w-3"
@@ -69,11 +69,21 @@
       button.setAttribute('aria-label', `回到顶部，已滚动 ${percent}%`);
     };
 
+    let ticking = false;
+    const scheduleUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        updateProgress();
+      });
+    };
+
     updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
     window.addEventListener('pageshow', updateProgress);
-    new ResizeObserver(updateProgress).observe(document.body);
+    new ResizeObserver(scheduleUpdate).observe(document.body);
 
     button.addEventListener('click', () => {
       const reducedMotion = window.matchMedia(

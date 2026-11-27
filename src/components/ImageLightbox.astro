@@ -8,10 +8,27 @@
   inert
   tabindex="-1"
 >
-  <img alt="" />
-  <button type="button" class="sr-only" aria-label="关闭图片预览">
-    关闭
+  <button
+    type="button"
+    class="lightbox-close"
+    aria-label="关闭图片预览"
+    title="关闭 (Esc)"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
   </button>
+  <figure class="lightbox-figure">
+    <img alt="" />
+    <figcaption class="lightbox-caption" hidden></figcaption>
+  </figure>
 </div>
 
 <style>
@@ -22,19 +39,65 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 1.5rem;
     background: rgb(0 0 0 / 0.85);
     opacity: 0;
     pointer-events: none;
-    cursor: pointer;
+    cursor: zoom-out;
     transition: opacity 0.25s ease;
   }
   .lightbox.open {
     opacity: 1;
     pointer-events: auto;
   }
-  .lightbox img {
+  .lightbox-close {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 50%;
+    background: rgb(25 25 23 / 0.65);
+    color: rgb(232 229 220 / 0.8);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+  .lightbox-close svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .lightbox-close:hover {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.35);
+    background: rgb(25 25 23 / 0.85);
+  }
+  .lightbox-close:active {
+    transform: scale(0.94);
+  }
+  .lightbox-close:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     max-width: 92vw;
     max-height: 92vh;
+    margin: 0;
+  }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: calc(92vh - 2.5rem);
+    object-fit: contain;
     border-radius: 0.5rem;
     transform: scale(0.96);
     transition: transform 0.25s ease;
@@ -42,27 +105,44 @@
   .lightbox.open img {
     transform: scale(1);
   }
+  .lightbox-caption {
+    margin-top: 0.75rem;
+    max-width: 36rem;
+    text-align: center;
+    font-size: var(--text-meta);
+    color: rgb(232 229 220 / 0.72);
+  }
 </style>
 
 <script>
   function setupImageLightbox() {
     const lightbox = document.getElementById('lightbox');
     const preview = lightbox?.querySelector('img');
-    const closeButton = lightbox?.querySelector('button');
+    const caption = lightbox?.querySelector<HTMLElement>('.lightbox-caption');
+    const closeButton =
+      lightbox?.querySelector<HTMLButtonElement>('.lightbox-close');
 
-    if (!lightbox || !preview || !closeButton) return;
+    if (!lightbox || !preview || !caption || !closeButton) return;
 
     let activeImage: HTMLImageElement | null = null;
 
     const openLightbox = (image: HTMLImageElement) => {
       activeImage = image;
-      preview.src = image.src;
+      preview.src = image.currentSrc || image.src;
       preview.alt = image.alt;
+      const altText = image.alt.trim();
+      caption.textContent = altText;
+      caption.hidden = altText.length === 0;
       lightbox.inert = false;
       lightbox.setAttribute('aria-hidden', 'false');
       lightbox.classList.add('open');
+      const scrollbarWidth =
+        window.innerWidth - document.documentElement.clientWidth;
       document.body.style.overflow = 'hidden';
-      lightbox.focus();
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
+      closeButton.focus({ preventScroll: true });
     };
 
     const closeLightbox = () => {
@@ -74,7 +154,8 @@
       lightbox.setAttribute('aria-hidden', 'true');
       lightbox.classList.remove('open');
       document.body.style.overflow = '';
-      image.focus();
+      document.body.style.paddingRight = '';
+      image.focus({ preventScroll: true });
     };
 
     for (const image of document.querySelectorAll<HTMLImageElement>(
@@ -106,7 +187,7 @@
 
       if (event.key === 'Tab') {
         event.preventDefault();
-        lightbox.focus();
+        closeButton.focus();
       }
     });
   }

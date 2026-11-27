@@ -17,10 +17,14 @@ const projectsStage = postsStage + posts.length;
       <div class="profile-identity enter" style="--enter-stage: 0">
         <span class="profile-avatar-wrap">
           <img
-            src={`${basePath}${site.images.avatar}`}
+            src={`${basePath}${site.images.smallAvatar}`}
+            srcset={`${basePath}${site.images.smallAvatar} 128w, ${basePath}${site.images.avatar} 512w`}
+            sizes="(min-width: 80rem) 80px, 64px"
             alt=""
             width="80"
             height="80"
+            fetchpriority="high"
+            decoding="async"
             class="profile-avatar"
           />
         </span>
@@ -205,7 +209,7 @@ const projectsStage = postsStage + posts.length;
     width: 2.25rem;
     height: 2.25rem;
     margin-top: 1.5rem;
-    color: var(--color-line-strong);
+    color: var(--color-subtle);
     transition: color 0.15s ease;
   }
 
@@ -253,7 +257,7 @@ const projectsStage = postsStage + posts.length;
     .profile {
       position: fixed;
       top: 8rem;
-      right: clamp(2rem, 5vw, 6rem);
+      left: calc(50% + var(--container-site) / 2 + 4.5rem);
       width: 10rem;
     }
 

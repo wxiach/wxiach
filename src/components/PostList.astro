@@ -107,6 +107,10 @@ const years = [...postsByYear.entries()].sort(
     color: var(--color-accent);
   }
 
+  .post-link:is(:hover, :focus-visible) .post-date {
+    color: var(--color-muted);
+  }
+
   .post-link:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 4px;
@@ -119,6 +123,7 @@ const years = [...postsByYear.entries()].sort(
     line-height: 2;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    transition: color 0.15s ease;
   }
 
   @media (min-width: 40rem) {
