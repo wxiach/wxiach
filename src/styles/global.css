@@ -35,8 +35,8 @@
   --color-subtle: #77736a;
   --color-line: #e6e3db;
   --color-line-strong: #d5cfc2;
-  --color-accent: #a64d2f;
-  --color-selection: #eddacb;
+  --color-accent: #b8432b;
+  --color-selection: #f4ddd6;
 }
 
 html {
@@ -56,8 +56,8 @@ html {
     --color-subtle: #a29e92;
     --color-line: #33332c;
     --color-line-strong: #4b493e;
-    --color-accent: #e4a17e;
-    --color-selection: #4c382c;
+    --color-accent: #e8876d;
+    --color-selection: #4a2d26;
   }
 }
 
